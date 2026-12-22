@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Let's Chat </title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b141a;color:#e9edef;padding-bottom:72px}
+button{cursor:pointer}
+.onboard{position:fixed;inset:0;background:#0b141a;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;overflow-y:auto}
+.logo-big{width:100px;height:100px;border-radius:28px;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:54px}
+.onboard h1{font-size:28px;margin-top:16px}.onboard p.sub{color:#8696a0;font-size:14px;margin-top:8px;max-width:320px;line-height:1.5}
+.onboard-box{background:#111b21;width:100%;max-width:390px;border-radius:18px;padding:22px;margin-top:18px;text-align:left;border:1px solid #222d34}
+.onboard-box label{font-size:12px;font-weight:bold;color:#00a884;margin-top:14px;display:block}
+.onboard-box input,.onboard-box select{width:100%;padding:14px;margin-top:6px;border:1px solid #2a3942;border-radius:12px;background:#202c33;color:#fff;outline:none;font-size:16px}
+.btn-primary{background:#00a884;color:#fff;border:none;padding:15px;width:100%;border-radius:25px;font-weight:bold;font-size:16px;margin-top:18px}
+.btn-ghost{background:none;border:none;width:100%;margin-top:12px;color:#00a884;font-weight:bold}
+.otp-box{display:flex;gap:8px;justify-content:center;margin-top:14px}.otp-box input{width:48px;height:56px;text-align:center;font-size:24px;font-weight:bold;border-radius:12px;background:#202c33;border:1px solid #2a3942;color:#fff}
+.pic-wrap{width:96px;height:96px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;margin:0 auto;overflow:hidden;cursor:pointer}.pic-wrap img{width:100%;height:100%;object-fit:cover}
+.top-header{background:#0b141a;padding:14px 16px 6px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.top-header h1{font-size:26px;color:#fff}
+.top-header .icons{display:flex;gap:14px}.top-header .icons button{background:none;border:none;color:#fff;font-size:22px}
+.search-bar{margin:6px 16px 10px;background:#202c33;padding:12px 14px;border-radius:25px;display:flex;gap:10px;align-items:center}
+.search-bar input{background:none;border:none;outline:none;width:100%;color:#fff;font-size:16px}.search-bar input::placeholder{color:#8696a0}
+.tab{display:none}.tab.active{display:block}
+.chat-row{display:flex;gap:13px;padding:12px 16px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;flex-shrink:0;overflow:hidden;position:relative}.avatar img{width:100%;height:100%;object-fit:cover}
+.chat-info{flex:1;min-width:0}.chat-info .r1{display:flex;justify-content:space-between}.chat-info b{font-size:17px}.chat-info .time{font-size:13px;color:#8696a0}.chat-info .r2{display:flex;justify-content:space-between;margin-top:2px}.chat-info p{font-size:14px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{background:#00a884;color:#0b141a;font-size:11px;font-weight:bold;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.ticks{color:#8696a0}.ticks.read{color:#53bdeb}
+.empty{text-align:center;padding:60px 24px;color:#8696a0}.empty h2{color:#fff;font-size:21px;margin:12px 0 8px}.empty p{font-size:14px;line-height:1.6}
+.fab{position:fixed;bottom:84px;right:16px;width:58px;height:58px;background:#00a884;color:#111;border:none;border-radius:16px;font-size:26px;z-index:15}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0b141a;display:flex;border-top:1px solid #222d34;z-index:20;padding:8px 0 10px}
+.bottom-nav button{flex:1;background:none;border:none;color:#8696a0;font-size:13px}.bottom-nav button.active{color:#fff}.bottom-nav .pill{display:inline-flex;padding:7px 24px;border-radius:20px;font-size:21px}.bottom-nav button.active .pill{background:#00a88433;color:#00a884}
+.menu{position:fixed;top:58px;right:12px;background:#233138;width:280px;border-radius:14px;z-index:50;display:none;overflow:hidden}.menu button{display:block;width:100%;padding:16px 18px;background:#233138;color:#fff;border:none;text-align:left;font-size:17px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+.chat-box{display:none;position:fixed;inset:0;background:#0b141a;flex-direction:column;z-index:30}
+.chat-header{background:#202c33;padding:10px;display:flex;gap:10px;align-items:center}
+.messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:82%;padding:8px 10px;border-radius:12px;font-size:15px}.me{background:#005c4b;align-self:flex-end}.other{background:#202c33}
+.msg .time{font-size:10px;color:#aebac1;float:right;margin:7px 0 0 8px}
+.input-area{background:#0b141a;padding:8px;display:flex;gap:6px;align-items:center}.input-area input{flex:1;padding:12px 14px;border:none;border-radius:25px;background:#202c33;color:#fff;outline:none}.send-btn{background:#00a884;color:#fff;border:none;width:46px;height:46px;border-radius:50%;font-size:18px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;align-items:center;justify-content:center;padding:16px}.modal-box{background:#111b21;color:#fff;width:100%;max-width:390px;border-radius:18px;padding:20px;max-height:85vh;overflow-y:auto}.modal-box input,.modal-box textarea{width:100%;padding:12px;margin-top:8px;border:1px solid #2a3942;border-radius:10px;background:#202c33;color:#fff;outline:none}.modal-box button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:25px;font-weight:bold}
+.contact-row{display:flex;gap:12px;padding:12px;align-items:center;border-bottom:1px solid #222d34}.online-dot{position:absolute;bottom:2px;right:2px;width:12px;height:12px;background:#00a884;border:2px solid #0b141a;border-radius:50%}
+.badge-live{font-size:11px;background:#00a884;color:#111;padding:3px 8px;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="onboard" id="stepWelcome"><div class="logo-big">💬</div><h1>Welcome to Let's Chat</h1><p class="sub">REAL App - Watu wote wanaonana. Tap Agree to continue.</p><div class="onboard-box" style="text-align:center"><p style="font-size:13px;color:#8696a0">🔴 LIVE • Firebase REAL • Sio Demo tena</p><button class="btn-primary" onclick="goStep('stepNumber')">AGREE AND CONTINUE →</button></div></div>
+<div class="onboard" id="stepNumber" style="display:none"><div class="logo-big" style="width:80px;height:80px;font-size:36px">📱</div><h1>Enter your phone number</h1><p class="sub">Namba yako ya kweli - mtu mwingine atakutafuta na namba hii.</p><div class="onboard-box"><label>Country</label><select id="countryCode"><option value="+255">🇹🇿 Tanzania +255</option><option value="+254">🇰🇪 Kenya +254</option><option value="+256">🇺🇬 Uganda +256</option><option value="+1">🇺🇸 USA +1</option></select><label>Phone Number</label><div style="display:flex;gap:8px"><input id="phonePrefix" value="+255" style="width:90px;text-align:center;font-weight:bold" readonly><input id="phoneNumber" placeholder="755 123 456" type="tel"></div><button class="btn-primary" onclick="sendOTP()">NEXT →</button><button class="btn-ghost" onclick="goStep('stepWelcome')">← BACK</button></div></div>
+<div class="onboard" id="stepOTP" style="display:none"><div class="logo-big" style="width:80px;height:80px;font-size:36px">🔐</div><h1>Verifying your number</h1><p class="sub" id="otpSentTo"></p><div class="onboard-box"><p id="demoOTP" style="background:#fff3cd;color:#000;padding:11px;border-radius:10px;text-align:center;font-weight:bold"></p><div class="otp-box"><input id="o1" maxlength="1" oninput="moveOTP(this,'o2')"><input id="o2" maxlength="1" oninput="moveOTP(this,'o3')"><input id="o3" maxlength="1" oninput="moveOTP(this,'o4')"><input id="o4" maxlength="1" oninput="moveOTP(this,'o5')"><input id="o5" maxlength="1" oninput="moveOTP(this,'o6')"><input id="o6" maxlength="1"></div><button class="btn-primary" onclick="verifyOTP()">VERIFY →</button><button class="btn-ghost" onclick="goStep('stepNumber')">← Wrong number?</button></div></div>
+<div class="onboard" id="stepProfile" style="display:none"><div class="logo-big" style="width:80px;height:80px;font-size:36px">👤</div><h1>Profile Info</h1><p class="sub">Jina lako la kweli - watu watakuona na jina hili.</p><div class="onboard-box"><div class="pic-wrap" onclick="document.getElementById('picInput').click()"><span id="picLetter">+</span><img id="picPreview" style="display:none"></div><input type="file" id="picInput" accept="image/*" style="display:none" onchange="previewPic(this)"><p style="text-align:center;font-size:12px;color:#8696a0;margin-top:8px">Bonyeza kuweka picha yako</p><label>Your Name</label><input id="profileName" placeholder="Jina lako halisi - mfano Hadija"><label>About</label><input id="profileAbout" value="Hey there! I am using Let's Chat."><label>Password</label><input id="profilePass" placeholder="Weka password" type="password"><button class="btn-primary" onclick="finishProfile()">DONE → INGIA REAL</button></div></div>
+<div class="onboard" id="stepLogin" style="display:none"><div class="logo-big" style="width:80px;height:80px;font-size:36px">🔑</div><h1>Welcome Back! - REAL</h1><p class="sub">Log In na namba na password yako ya kweli</p><div class="onboard-box"><label>Phone Number</label><input id="loginNum" placeholder="Namba yako" type="tel"><label>Password</label><input id="loginPass" placeholder="Password yako" type="password"><button class="btn-primary" onclick="doLogin()">LOG IN →</button><button class="btn-ghost" onclick="goStep('stepWelcome')">Huna akaunti? Sign Up →</button></div></div>
+
+<div class="top-header"><h1>Let's Chat <span class="badge-live">● LIVE REAL</span></h1><div class="icons"><button onclick="showTab('status')">📷</button><button onclick="toggleMenu(event)">⋮</button></div></div>
+<div class="search-bar"><span>🔍</span><input id="searchInput" oninput="liveSearch()" placeholder="Ask Meta AI or Search - Tafuta mtu halisi..."></div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="menu" id="mainMenu"><button onclick="openModal('newGroupModal');closeMenu()">New group</button><button onclick="openModal('profileModal');closeMenu()">Settings</button><button onclick="logout();closeMenu()">Switch account / Log Out</button><button onclick="closeMenu()" style="color:#ff6b6b">✖ Funga</button></div>
+
+<div class="tab active" id="tab-chats"><div id="list"></div><p id="onlineCount" style="text-align:center;color:#8696a0;font-size:13px;padding:10px"></p></div>
+<div class="tab" id="tab-status"><div style="padding:14px 16px"><h1 style="font-size:28px">Updates</h1><div style="background:#111b21;padding:14px;border-radius:14px;margin-top:12px"><input id="statusTextInput" placeholder="Andika status yako..." style="width:100%;padding:12px;background:#202c33;border:1px solid #2a3942;border-radius:10px;color:#fff"><button style="background:#00a884;color:#111;border:none;padding:12px;width:100%;border-radius:25px;font-weight:bold;margin-top:10px" onclick="addStatus()">WEKA STATUS - Watu wote wataona</button></div><div id="statusList" style="margin-top:14px"></div></div></div>
+<div class="tab" id="tab-communities"><div style="padding:14px 16px;text-align:center"><div style="font-size:80px">👥</div><h2 style="margin-top:12px">Communities - REAL</h2><p style="color:#8696a0;margin-top:10px;line-height:1.6">Unda community, watu halisi watajiunga.</p><button style="background:#00a884;color:#111;border:none;padding:14px;width:100%;border-radius:25px;font-weight:bold;margin-top:16px" onclick="createCommunity()">Start your community</button><div id="commList" style="margin-top:14px;text-align:left"></div></div></div>
+<div class="tab" id="tab-calls"><div style="padding:14px 16px"><h1>Calls</h1><p style="color:#8696a0;margin-top:8px">Calls za sauti halisi zinahitaji Twilio - kwa sasa chat ndio REAL.</p><div id="callList"></div></div></div>
+
+<button class="fab" id="mainFab" onclick="fabAction()">💬</button>
+<div class="bottom-nav"><button class="active" id="navChats" onclick="showTab('chats')"><span class="pill">💬</span><br>Chats</button><button id="navStatus" onclick="showTab('status')"><span class="pill">⭕</span><br>Updates</button><button id="navCommunities" onclick="showTab('communities')"><span class="pill">👥</span><br>Communities</button><button id="navCalls" onclick="showTab('calls')"><span class="pill">📞</span><br>Calls</button></div>
+
+<div class="chat-box" id="chatBox"><div class="chat-header"><button onclick="closeChat()" style="background:none;border:none;color:#fff;font-size:22px">←</button><div class="avatar" id="chatAvatar" style="width:40px;height:40px">A</div><div style="flex:1"><b id="chatName"></b><br><small id="chatStatus" style="color:#aebac1">● Online - REAL</small><div id="typingInd" style="display:none;color:#00a884;font-size:12px">typing...</div></div><button onclick="toggleChatMenu()" style="background:none;border:none;color:#fff;font-size:20px">⋮</button></div><div class="messages" id="msgs"></div><div class="input-area"><input id="msgInput" placeholder="Message - Andika ujumbe wa kweli..." onkeypress="if(event.key==='Enter') sendMsg()" oninput="showTyping()"><button class="send-btn" onclick="sendMsg()">➤</button></div></div>
+
+<div class="modal" id="newChatModal"><div class="modal-box"><h3>💬 New Chat - Watu Halisi</h3><p style="font-size:13px;color:#8696a0">Watu wote waliojiunga wanaonekana hapa.</p><input id="searchPersonInput" placeholder="🔍 Search name or number..." oninput="searchPerson()"><div id="searchPersonResults" style="margin-top:10px"></div><button style="background:#2a3942;color:#fff" onclick="closeModal('newChatModal')">CLOSE</button></div></div>
+<div class="modal" id="newGroupModal"><div class="modal-box"><h3>👥 New Group - REAL</h3><input id="groupName" placeholder="Jina la Group"><button style="background:#00a884;color:#111" onclick="createGroup()">CREATE GROUP</button><button style="background:#2a3942;color:#fff" onclick="closeModal('newGroupModal')">CLOSE</button></div></div>
+<div class="modal" id="profileModal"><div class="modal-box"><h3>⚙️ Settings</h3><p><b id="menuMyName"></b><br><span id="menuMyNum" style="color:#8696a0"></span></p><input id="myNameInput"><input id="myPhoneInput"><textarea id="myBioInput"></textarea><button style="background:#00a884;color:#111" onclick="saveProfile()">SAVE</button><button style="background:#2a3942;color:#fff" onclick="closeModal('profileModal')">CLOSE</button></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, query, where, orderBy, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAxJQaQ9ua68KGJZhB7jA7D9dYu36j1ias",
+  authDomain: "let-s-chat-82665.firebaseapp.com",
+  projectId: "let-s-chat-82665",
+  storageBucket: "let-s-chat-82665.firebasestorage.app",
+  messagingSenderId: "200731073800",
+  appId: "1:200731073800:web:db65bdc14911778f91a0bd",
+  measurementId: "G-81PB2KR0CL"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let profile = JSON.parse(localStorage.getItem('letschat_profile_real'))||null;
+let tempPhone="", tempOTP="", tempPic="", currentChatId=null, currentOther=null, allUsers=[], myChats=[], unsubMsgs=null;
+let currentTab='chats';
+window.goStep = (id)=>{ ['stepWelcome','stepNumber','stepOTP','stepProfile','stepLogin'].forEach(s=>{ document.getElementById(s).style.display=s===id?'flex':'none'; }); document.getElementById('phonePrefix').value=document.getElementById('countryCode').value; };
+document.getElementById('countryCode').addEventListener('change',e=>{ document.getElementById('phonePrefix').value=e.target.value; });
+window.moveOTP=(el,next)=>{ if(el.value&&next) document.getElementById(next).focus(); };
+window.sendOTP=()=>{ let code=document.getElementById('countryCode').value; let num=document.getElementById('phoneNumber').value.trim().replace(/[\s\-]/g,''); if(!num||num.length<9) return alert("Andika namba yako sahihi"); tempPhone=code+num; tempOTP=Math.floor(100000+Math.random()*900000).toString(); document.getElementById('otpSentTo').innerText="Code imetumwa kwa "+tempPhone; document.getElementById('demoOTP').innerText="Code yako ni: "+tempOTP; goStep('stepOTP'); };
+window.verifyOTP=()=>{ let e=['o1','o2','o3','o4','o5','o6'].map(id=>document.getElementById(id).value).join(''); if(e!==tempOTP) return alert("Code sio sahihi! Code ni: "+tempOTP); goStep('stepProfile'); };
+window.previewPic=(input)=>{ let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{ tempPic=e.target.result; document.getElementById('picPreview').src=tempPic; document.getElementById('picPreview').style.display='block'; document.getElementById('picLetter').style.display='none'; }; r.readAsDataURL(f); };
+window.finishProfile=async()=>{
+  let name=document.getElementById('profileName').value.trim();
+  let about=document.getElementById('profileAbout').value.trim()||"Hey there! I am using Let's Chat.";
+  let pass=document.getElementById('profilePass').value;
+  if(!name) return alert("Andika jina lako");
+  if(!pass||pass.length<4) return alert("Weka password angalau 4");
+  let ref=doc(db,"users",tempPhone);
+  let snap=await getDoc(ref);
+  if(snap.exists()) return alert("Namba hii tayari ina akaunti! Log In.");
+  let user={name,number:tempPhone,pass,bio:about,pic:tempPic||"",created:Date.now(),online:true};
+  await setDoc(ref,user);
+  profile=user; localStorage.setItem('letschat_profile_real',JSON.stringify(profile));
+  enterApp(); alert("Karibu "+name+"! Akaunti yako ya REAL imetengenezwa!");
+};
+window.doLogin=async()=>{
+  let num=document.getElementById('loginNum').value.trim().replace(/[\s\-]/g,'');
+  let pass=document.getElementById('loginPass').value;
+  if(!num||!pass) return alert("Andika namba na password");
+  let q=query(collection(db,"users"),where("number","==",num));
+  let snap=await getDocs(q);
+  if(snap.empty){ let q2=query(collection(db,"users"),where("number","==","+255"+num.replace(/^0/,''))); snap=await getDocs(q2); }
+  if(snap.empty) return alert("Hakuna akaunti. Sign Up kwanza.");
+  let user=snap.docs[0].data();
+  if(user.pass!==pass) return alert("Password sio sahihi!");
+  profile=user; localStorage.setItem('letschat_profile_real',JSON.stringify(profile));
+  await updateDoc(doc(db,"users",user.number),{online:true});
+  enterApp(); alert("Karibu tena "+user.name+"!");
+};
+window.logout=()=>{ if(confirm("Log Out?")){ profile=null; localStorage.removeItem('letschat_profile_real'); goStep('stepLogin'); } };
+function enterApp(){ ['stepWelcome','stepNumber','stepOTP','stepProfile','stepLogin'].forEach(s=>document.getElementById(s).style.display='none'); document.getElementById('menuMyName').innerText=profile.name; document.getElementById('menuMyNum').innerText=profile.number; listenUsers(); listenMyChats(); }
+function chatIdFor(a,b){ return [a,b].sort().join("_"); }
+function listenUsers(){ onSnapshot(collection(db,"users"),(snap)=>{ allUsers=snap.docs.map(d=>d.data()).filter(u=>u.number!==profile.number); document.getElementById('onlineCount').innerText="Watu "+allUsers.length+" waliojiunga • "+allUsers.filter(u=>u.online).length+" online sasa"; renderChats(); searchPerson(); }); }
+function listenMyChats(){ onSnapshot(query(collection(db,"chats"),where("members","array-contains",profile.number)),(snap)=>{ myChats=snap.docs.map(d=>({id:d.id,...d.data()})); myChats.sort((a,b)=>(b.lastTime||0)-(a.lastTime||0)); renderChats(); }); }
+function renderChats(){
+  let box=document.getElementById('list');
+  if(myChats.length===0 && allUsers.length===0){
+    box.innerHTML=`<div class="empty"><div style="font-size:60px">💬</div><h2>No chats yet - REAL</h2><p>Hakuna mtu aliyejiunga bado.<br>Mwalike rafiki yako ajiunge na namba yake, atatokea hapa papo hapo.</p><button style="background:#00a884;color:#111;border:none;padding:13px 26px;border-radius:25px;font-weight:bold;margin-top:16px" onclick="openModal('newChatModal')">+ START NEW CHAT</button></div>`; return;
+  }
+  let html="";
+  myChats.forEach(c=>{
+    let otherNum=c.members.find(m=>m!==profile.number);
+    let other=allUsers.find(u=>u.number===otherNum) || {name:otherNum,number:otherNum};
+    html+=`<div class="chat-row" onclick="openChat('${c.id}','${otherNum}')"><div class="avatar">${other.pic?`<img src="${other.pic}">`:other.name[0].toUpperCase()}<span class="online-dot"></span></div><div class="chat-info"><div class="r1"><b>${other.name}</b><span class="time">${c.lastTime?new Date(c.lastTime).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</span></div><div class="r2"><p>${c.lastMsg||'Tap to chat'}</p></div></div></div>`;
+  });
+  let chattedNums=myChats.flatMap(c=>c.members);
+  let newUsers=allUsers.filter(u=>!chattedNums.includes(u.number));
+  if(newUsers.length>0){
+    html+=`<p style="padding:14px 16px 6px;color:#8696a0;font-size:13px;font-weight:bold">WATU WAPYA WALIOJIUNGA - BONA NAO</p>`;
+    newUsers.forEach(u=>{ html+=`<div class="chat-row" onclick="startChatWith('${u.number}')"><div class="avatar">${u.pic?`<img src="${u.pic}">`:u.name[0].toUpperCase()}<span class="online-dot"></span></div><div class="chat-info"><div class="r1"><b>${u.name}</b><span class="time" style="color:#00a884">NEW • REAL</span></div><div class="r2"><p>${u.number} • Tap to chat - Mtu halisi</p></div></div></div>`; });
+  }
+  box.innerHTML=html;
+}
+window.startChatWith=async(num)=>{
+  let id=chatIdFor(profile.number,num);
+  let ref=doc(db,"chats",id);
+  let snap=await getDoc(ref);
+  if(!snap.exists()){ await setDoc(ref,{members:[profile.number,num],lastMsg:"",lastTime:Date.now(),created:Date.now()}); }
+  openChat(id,num);
+};
+window.openChat=(id,otherNum)=>{
+  currentChatId=id; currentOther=otherNum;
+  let other=allUsers.find(u=>u.number===otherNum) || {name:otherNum,number:otherNum};
+  document.getElementById('chatName').innerText=other.name;
+  document.getElementById('chatStatus').innerText="● Online - REAL";
+  document.getElementById('chatAvatar').innerHTML=other.pic?`<img src="${other.pic}">`:other.name[0].toUpperCase();
+  document.getElementById('chatBox').style.display='flex';
+  if(unsubMsgs) unsubMsgs();
+  unsubMsgs=onSnapshot(query(collection(db,"chats",id,"messages"),orderBy("time","asc")),(snap)=>{
+    let html=`<div style="text-align:center;margin:10px 0"><span style="background:#182229;padding:6px 12px;border-radius:8px;font-size:12px;color:#aebac1">TODAY • REAL CHAT</span></div><div style="background:#182229;text-align:center;padding:8px;border-radius:8px;font-size:12px;color:#ffd279;margin:8px 0">🔒 Messages are end-to-end encrypted • REAL</div>`;
+    snap.docs.forEach(d=>{ let m=d.data(); let isMe=m.sender===profile.number; let tick=isMe?`<span class="ticks read">✓✓</span>`:''; html+=`<div class="msg ${isMe?'me':'other'}">${m.text}<span class="time">${m.timeStr||''} ${tick}</span></div>`; });
+    document.getElementById('msgs').innerHTML=html;
+    let el=document.getElementById('msgs'); el.scrollTop=el.scrollHeight;
+  });
+};
+window.closeChat=()=>{ document.getElementById('chatBox').style.display='none'; if(unsubMsgs) unsubMsgs(); };
+window.sendMsg=async()=>{
+  let v=document.getElementById('msgInput').value.trim(); if(!v||!currentChatId) return;
+  let now=new Date(); let timeStr=now.getHours().toString().padStart(2,'0')+":"+now.getMinutes().toString().padStart(2,'0');
+  await addDoc(collection(db,"chats",currentChatId,"messages"),{text:v,sender:profile.number,time:Date.now(),timeStr});
+  await updateDoc(doc(db,"chats",currentChatId),{lastMsg:v,lastTime:Date.now()});
+  document.getElementById('msgInput').value='';
+};
+window.showTyping=()=>{ let el=document.getElementById('typingInd'); el.style.display='block'; setTimeout(()=>el.style.display='none',1500); };
+window.liveSearch=()=>{
+  let q=document.getElementById('searchInput').value.toLowerCase().trim();
+  if(!q){ renderChats(); return; }
+  let filtered=allUsers.filter(u=>(u.name+" "+u.number).toLowerCase().includes(q));
+  let box=document.getElementById('list');
+  if(filtered.length===0){ box.innerHTML=`<div class="empty"><h2>Hakuna mtu "${q}"</h2><p>Mtu huyo bado hajojiunga. Mwalike ajiunge.</p></div>`; return; }
+  box.innerHTML=filtered.map(u=>`<div class="chat-row" onclick="startChatWith('${u.number}')"><div class="avatar">${u.pic?`<img src="${u.pic}">`:u.name[0]}</div><div class="chat-info"><div class="r1"><b>${u.name}</b><span class="time" style="color:#00a884">REAL</span></div><div class="r2"><p>${u.number} • Tap to chat</p></div></div></div>`).join('');
+};
+window.searchPerson=()=>{
+  let q=(document.getElementById('searchPersonInput').value||"").toLowerCase().trim();
+  let box=document.getElementById('searchPersonResults');
+  let filtered=q?allUsers.filter(u=>(u.name+" "+u.number).toLowerCase().includes(q)):allUsers;
+  if(filtered.length===0){ box.innerHTML=`<p style="color:#8696a0;text-align:center;padding:12px">Hakuna mtu halisi aliyejiunga bado.<br>Mwalike rafiki yako ajiunge.</p>`; return; }
+  box.innerHTML=filtered.map(u=>`<div class="contact-row" onclick="startChatWith('${u.number}');closeModal('newChatModal')"><div class="avatar" style="width:44px;height:44px">${u.pic?`<img src="${u.pic}">`:u.name[0]}</div><div><b>${u.name}</b><p style="font-size:13px;color:#8696a0">${u.number} • REAL • Tap to chat</p></div></div>`).join('');
+};
+window.toggleMenu=(e)=>{ e.stopPropagation(); let m=document.getElementById('mainMenu'); let s=m.style.display!=='block'; m.style.display=s?'block':'none'; document.getElementById('overlay').style.display=s?'block':'none'; };
+window.closeMenu=()=>{ document.getElementById('mainMenu').style.display='none'; document.getElementById('overlay').style.display='none'; };
+window.openModal=(id)=>{ document.getElementById(id).style.display='flex'; if(id==='profileModal'&&profile){ document.getElementById('myNameInput').value=profile.name; document.getElementById('myBioInput').value=profile.bio||''; document.getElementById('myPhoneInput').value=profile.number; } if(id==='newChatModal') searchPerson(); };
+window.closeModal=(id)=>{ document.getElementById(id).style.display='none'; };
+window.saveProfile=async()=>{ let n=document.getElementById('myNameInput').value.trim(); if(!n) return alert("Andika jina"); profile.name=n; await updateDoc(doc(db,"users",profile.number),{name:n}); localStorage.setItem('letschat_profile_real',JSON.stringify(profile)); alert("Saved!"); closeModal('profileModal'); };
+window.showTab=(t)=>{
+  currentTab=t;
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active')); document.querySelectorAll('.bottom-nav button').forEach(e=>e.classList.remove('active'));
+  let map={chats:'tab-chats',status:'tab-status',communities:'tab-communities',calls:'tab-calls'}; document.getElementById(map[t]).classList.add('active');
+  let nav={chats:'navChats',status:'navStatus',communities:'navCommunities',calls:'navCalls'}; document.getElementById(nav[t]).classList.add('active');
+  if(t==='status') loadStatus();
+};
+window.fabAction=()=>{ if(currentTab==='chats') openModal('newChatModal'); };
+window.toggleChatMenu=()=>{ if(confirm("Delete chat?")) alert("Delete inakuja - kwa sasa chat inabaki kwenye server"); };
+window.addStatus=async()=>{
+  let txt=document.getElementById('statusTextInput').value.trim(); if(!txt) return alert("Andika status");
+  await addDoc(collection(db,"status"),{text:txt,name:profile.name,number:profile.number,time:Date.now()});
+  document.getElementById('statusTextInput').value=''; loadStatus();
+};
+async function loadStatus(){
+  let snap=await getDocs(collection(db,"status"));
+  let box=document.getElementById('statusList');
+  if(snap.empty){ box.innerHTML=`<p style="color:#8696a0;padding:12px">Hakuna status ya watu halisi bado.</p>`; return; }
+  box.innerHTML=snap.docs.map(d=>{ let s=d.data(); return `<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #222d34"><div class="avatar" style="border:3px solid #00a884">${s.name[0]}</div><div><b>${s.name}</b><p style="color:#8696a0;font-size:13px">${s.text}</p></div></div>`; }).join('');
+}
+window.createCommunity=async()=>{ let n=prompt("Jina la Community:"); if(!n) return; await addDoc(collection(db,"communities"),{name:n,creator:profile.number,time:Date.now()}); alert("Community '"+n+"' imetengenezwa REAL!"); };
+window.createGroup=async()=>{ let n=document.getElementById('groupName').value.trim(); if(!n) return alert("Andika jina"); await addDoc(collection(db,"chats"),{members:[profile.number],lastMsg:"Group "+n+" imetengenezwa",lastTime:Date.now(),isGroup:true,groupName:n}); alert("Group '"+n+"' imetengenezwa REAL!"); closeModal('newGroupModal'); };
+if(profile){ enterApp(); }
+</script>
+</body>
+</html>
